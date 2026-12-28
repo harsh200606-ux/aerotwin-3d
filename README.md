@@ -13,6 +13,18 @@ with a 3D dashboard, SHAP explanations and sensor fault simulation.
 
 The dashboard uses LightGBM.
 
+## Test results (FD002, six operating conditions)
+| Model | MAE | RMSE | NASA total |
+|---|---|---|---|
+| TCN (uncapped) | 17.98 | 27.25 | 10124.69 |
+| LSTM (uncapped) | 17.79 | 26.31 | 7225.03 |
+| LightGBM (uncapped) | 19.32 | 27.71 | 9793.75 |
+| TCN (capped at 125) | 10.48 | 13.54 | 699.09 |
+| LSTM (capped at 125) | 10.30 | 14.54 | 1331.43 |
+| LightGBM (capped at 125) | 11.83 | 15.90 | 1152.98 |
+
+FD001 results above are uncapped. The dashboard uses the FD001 model.
+
 ## Run it
 Put the FD001 text files in `ml/data/`, then:
 
