@@ -5,7 +5,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "aerotwin"
 version = "0.1.0"
-dependencies = ["numpy", "pandas", "scikit-learn", "joblib", "pyyaml"]
+dependencies = ["numpy", "pandas", "scikit-learn", "joblib", "pyyaml",
+                "lightgbm", "torch", "fastapi", "uvicorn"]
 
 [project.optional-dependencies]
 dev = ["pytest"]
