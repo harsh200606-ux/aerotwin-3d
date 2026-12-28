@@ -1,0 +1,5 @@
+subset: FD001
+data_dir: ml/data
+rul_cap: 125
+val_fraction: 0.2
+seed: 42
