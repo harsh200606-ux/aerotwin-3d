@@ -47,6 +47,9 @@ True RUL capped at 125:
 Predictions are limited to 125 cycles. The dashboard uses the FD001 LightGBM model.
 NASA totals depend on the number of test engines, so compare them within a subset only.
 
+- RUL ranges (FD001, LightGBM) target 80% coverage and reached 75% on the test
+  engines (true RUL capped at 125), with an average width of 32 cycles.
+
 ## Run it
 Put the FD001 text files in `ml/data/`, then:
 

@@ -14,7 +14,7 @@ import {
 import TurbofanTwin, { type SectionId } from "./TurbofanTwin";
 import FaultPanel from "./FaultPanel";
 type Info = { id: number; final_rul: number };
-type Point = { cycle: number; predicted: number; actual: number };
+type Point = { cycle: number; predicted: number; actual: number; low: number; high: number };
 
 type StatusInfo = {
   label: "Healthy" | "Monitor" | "Inspect";
@@ -387,6 +387,9 @@ export default function App() {
                       {formatNumber(now.predicted)}
                     </span>
                     <span className="rul-unit">predicted cycles left</span>
+                  </div>
+                  <div className="panel-meta">
+                      Likely range: {formatNumber(now.low)} to {formatNumber(now.high)} cycles
                   </div>
 
                   <div className="rul-gauge" aria-label={`Predicted RUL ${formatNumber(now.predicted)} of ${RUL_CAP}`}>
