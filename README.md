@@ -1,29 +1,7 @@
 # AeroTwin-3D
 
-Turbofan Remaining Useful Life (RUL) prediction on NASA C-MAPSS FD001,
+Turbofan Remaining Useful Life (RUL) prediction on NASA C-MAPSS,
 with a 3D dashboard, SHAP explanations and sensor fault simulation.
-
-## Test results (FD001, 100 engines)
-| Model | MAE | RMSE | NASA total |
-|---|---|---|---|
-| TCN | 11.14 | 15.03 | 331.93 |
-| LSTM | 11.50 | 16.11 | 744.18 |
-| LightGBM | 11.85 | 16.39 | 446.30 |
-| Linear | 15.10 | 19.24 | 671.90 |
-
-The dashboard uses LightGBM.
-
-## Test results (FD002, six operating conditions)
-| Model | MAE | RMSE | NASA total |
-|---|---|---|---|
-| TCN (uncapped) | 17.98 | 27.25 | 10124.69 |
-| LSTM (uncapped) | 17.79 | 26.31 | 7225.03 |
-| LightGBM (uncapped) | 19.32 | 27.71 | 9793.75 |
-| TCN (capped at 125) | 10.48 | 13.54 | 699.09 |
-| LSTM (capped at 125) | 10.30 | 14.54 | 1331.43 |
-| LightGBM (capped at 125) | 11.83 | 15.90 | 1152.98 |
-
-FD001 results above are uncapped. The dashboard uses the FD001 model.
 
 ## Test results (RMSE / MAE / NASA total)
 
@@ -44,21 +22,39 @@ True RUL capped at 125:
 | FD003 | 16.78 / 12.10 / 666 | 13.85 / 9.89 / 357 | **13.24 / 9.65 / 342** |
 | FD004 | 16.71 / 11.64 / 1537 | **14.73 / 10.74 / 1235** | 15.73 / 11.22 / 1462 |
 
+FD001 linear baseline (uncapped): 19.24 / 15.10 / 672.
 Predictions are limited to 125 cycles. The dashboard uses the FD001 LightGBM model.
-NASA totals depend on the number of test engines, so compare them within a subset only.
+Compare NASA totals only within a subset.
 
-- RUL ranges (FD001, LightGBM) target 80% coverage and reached 75% on the test
-  engines (true RUL capped at 125), with an average width of 32 cycles.
+## RUL ranges (FD001, LightGBM)
+Target coverage 80%, reached 75% on test engines (true RUL capped at 125).
+Average width: 32 cycles.
+
+## Sensor fault detection (FD001, simulated faults)
+False alarms on unmodified test data: FILL_IN of 100 engines.
+
+| Fault (last 30 cycles) | Flagged | Correct sensor |
+|---|---|---|
+| Bias 1σ | 85.3% | 79.3% |
+| Bias 3σ | 100% | 93.4% |
+| Bias -3σ | 100% | 93.2% |
+| Bias 6σ | 100% | 93.0% |
+| Drift 3σ | 100% | 93.4% |
+| Noise 3σ | 100% | 93.1% |
+| Dropout | 100% | 92.9% |
+
+Percentages cover only engines with no false alarm.
 
 ## Run it
-Put the FD001 text files in `ml/data/`, then:
+Put the C-MAPSS text files in `ml/data/`, then:
 
-    pip install -e "ml[dev]" fastapi uvicorn lightgbm torch
+    pip install -e "ml[dev]"
     python -m aerotwin.prepare
     python -m aerotwin.train
     python -m aerotwin.train_lstm
     python -m aerotwin.train_tcn
     python -m aerotwin.evaluate
+    python -m aerotwin.run_regimes FD002
     python -m uvicorn backend.app.main:app
 
 In a second terminal:
@@ -68,6 +64,7 @@ In a second terminal:
     npm run dev
 
 ## Limitations
-- FD001 only.
+- The dashboard covers FD001 only.
 - Section colouring is an interpretation, not a diagnosis.
-- The fault checker has only been spot-checked.
+- Fault tests change one simulated sensor at a time.
+- Each neural model was trained with one random seed.
