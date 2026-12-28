@@ -25,6 +25,28 @@ The dashboard uses LightGBM.
 
 FD001 results above are uncapped. The dashboard uses the FD001 model.
 
+## Test results (RMSE / MAE / NASA total)
+
+Uncapped true RUL:
+
+| Subset | Conditions, faults | LightGBM | LSTM | TCN |
+|---|---|---|---|---|
+| FD001 | 1, 1 | 16.39 / 11.85 / 446 | 16.11 / 11.50 / 744 | **15.03 / 11.14 / 332** |
+| FD002 | 6, 1 | 27.71 / 19.32 / 9794 | **26.31 / 17.79 / 7225** | 27.25 / 17.98 / 10125 |
+| FD003 | 1, 2 | 18.26 / 13.66 / 741 | 15.51 / 11.45 / 406 | **14.79 / 11.21 / 383** |
+| FD004 | 6, 2 | 27.93 / 20.34 / 5274 | **26.49 / 19.43 / 4949** | 27.87 / 19.92 / 5429 |
+
+True RUL capped at 125:
+
+| Subset | LightGBM | LSTM | TCN |
+|---|---|---|---|
+| FD002 | 15.90 / 11.83 / 1153 | 14.54 / 10.30 / 1331 | **13.54** / 10.48 / **699** |
+| FD003 | 16.78 / 12.10 / 666 | 13.85 / 9.89 / 357 | **13.24 / 9.65 / 342** |
+| FD004 | 16.71 / 11.64 / 1537 | **14.73 / 10.74 / 1235** | 15.73 / 11.22 / 1462 |
+
+Predictions are limited to 125 cycles. The dashboard uses the FD001 LightGBM model.
+NASA totals depend on the number of test engines, so compare them within a subset only.
+
 ## Run it
 Put the FD001 text files in `ml/data/`, then:
 

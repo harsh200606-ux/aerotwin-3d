@@ -1,6 +1,6 @@
 """Run from the repo root: python -m aerotwin.run_regimes"""
 from pathlib import Path
-
+import sys
 import joblib
 import lightgbm as lgb
 import numpy as np
@@ -20,7 +20,7 @@ from .train_tcn import TCNModel
 
 SUBSET = "FD002"
 OUT = Path("ml/artifacts") / SUBSET
-
+SUBSET = sys.argv[1] if len(sys.argv) > 1 else "FD002"
 
 def train_net(model, tr, val, name):
     X = torch.from_numpy(make_windows(tr))
