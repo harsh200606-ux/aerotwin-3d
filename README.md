@@ -31,7 +31,7 @@ Target coverage 80%, reached 75% on test engines (true RUL capped at 125).
 Average width: 32 cycles.
 
 ## Sensor fault detection (FD001, simulated faults)
-False alarms on unmodified test data: FILL_IN of 100 engines.
+False alarms on unmodified test data: 1 of 100 engines.
 
 | Fault (last 30 cycles) | Flagged | Correct sensor |
 |---|---|---|
