@@ -98,3 +98,11 @@ def replay(unit: int):
              "low": round(float(lo), 1), "high": round(float(hi), 1),
              "actual": int(true_rul[unit]) + last - int(c)}
             for c, p, lo, hi in zip(df.cycle, pred, low, high)]
+
+
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+
+dist = Path("frontend/dist")
+if dist.exists():
+    app.mount("/", StaticFiles(directory=dist, html=True), name="web")
