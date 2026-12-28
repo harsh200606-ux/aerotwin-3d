@@ -1,11 +1,16 @@
+from pathlib import Path
+
 import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from aerotwin.faults import SensorChecker, inject
+
 from aerotwin.data_loader import load_subset
+from aerotwin.faults import SensorChecker, inject
 from aerotwin.features import make_features
 from aerotwin.uncertainty import from_validation
+
 app = FastAPI(title="AeroTwin-3D API")
 prep = joblib.load("ml/artifacts/preprocessor.joblib")
 model = joblib.load("ml/artifacts/lightgbm.joblib")
@@ -13,6 +18,7 @@ _, test, true_rul = load_subset("ml/data")
 checker = SensorChecker().fit(pd.read_csv("ml/artifacts/train.csv"),
                               pd.read_csv("ml/artifacts/val.csv"), prep.features)
 ranges = from_validation(model)
+
 
 class Reading(BaseModel):
     cycle: int = Field(ge=1)
@@ -47,10 +53,12 @@ def replay(unit: int):
     if df.empty:
         raise HTTPException(404, "unknown engine")
     pred = model.predict(make_features(prep.transform(df))).clip(0, 125)
+    low, high = ranges.predict(pred)
     last = int(df.cycle.max())
     return [{"cycle": int(c), "predicted": round(float(p), 1),
+             "low": round(float(lo), 1), "high": round(float(hi), 1),
              "actual": int(true_rul[unit]) + last - int(c)}
-            for c, p in zip(df.cycle, pred)]
+            for c, p, lo, hi in zip(df.cycle, pred, low, high)]
 
 
 @app.get("/engines/{unit}/explain")
@@ -86,23 +94,8 @@ def fault(unit: int, cycle: int, sensor: str, kind: str, size: float = 3):
     faulty_rul, suspect = run(inject(df, sensor, kind, size, std))
     return {"clean": clean_rul, "faulty": faulty_rul, "suspect": suspect}
 
-@app.get("/engines/{unit}/replay")
-def replay(unit: int):
-    df = test[test.unit == unit]
-    if df.empty:
-        raise HTTPException(404, "unknown engine")
-    pred = model.predict(make_features(prep.transform(df))).clip(0, 125)
-    low, high = ranges.predict(pred)
-    last = int(df.cycle.max())
-    return [{"cycle": int(c), "predicted": round(float(p), 1),
-             "low": round(float(lo), 1), "high": round(float(hi), 1),
-             "actual": int(true_rul[unit]) + last - int(c)}
-            for c, p, lo, hi in zip(df.cycle, pred, low, high)]
 
-
-from pathlib import Path
-from fastapi.staticfiles import StaticFiles
-
+# Serve the built dashboard. Keep this below all the routes.
 dist = Path("frontend/dist")
 if dist.exists():
     app.mount("/", StaticFiles(directory=dist, html=True), name="web")
