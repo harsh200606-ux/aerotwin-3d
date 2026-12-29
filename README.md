@@ -63,6 +63,11 @@ In a second terminal:
     npm install
     npm run dev
 
+**Live demo:** https://aerotwin-3d.onrender.com/
+(free hosting, so the first load can take about a minute)
+
+![AeroTwin-3D dashboard](docs/dashboard.png)
+
 ## Limitations
 - The dashboard covers FD001 only.
 - Section colouring is an interpretation, not a diagnosis.
